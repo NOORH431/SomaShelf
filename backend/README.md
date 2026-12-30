@@ -130,3 +130,22 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Live links
+- App: https://somashelf-1.onrender.com
+- API: https://somashelf.onrender.com
+(The free server may take about a minute to wake up.)
+
+## Demo learner
+learner@example.com / DemoPass123
+
+## Run it on your computer
+1. In `backend`, create `.env` with MONGODB_URI and JWT_SECRET.
+2. In `backend`: `npm install`, then `npm run start:dev`
+3. In `frontend`: `npm install`, then `npm run dev`
+4. Open http://localhost:5173
+
+## Tests
+In `backend`: `npm test`
+
+## Author
+Noor Hassan

@@ -3,6 +3,8 @@ import { useState, type SyntheticEvent } from 'react';
 type Lesson = { _id: string; title: string; content: string; task: string };
 
 export default function App() {
+  const [isNew, setIsNew] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
@@ -21,10 +23,16 @@ export default function App() {
     return data;
   }
 
-  async function login(event: SyntheticEvent) {
+  async function submit(event: SyntheticEvent) {
     event.preventDefault();
     setMessage('Loading...');
     try {
+      if (isNew) {
+        await api('/users/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
+        setIsNew(false);
+        setMessage('Account created. Now log in.');
+        return;
+      }
       const data = await api('/users/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       setLessons(await api('/lessons', {}, data.token));
       const progress: { lessonId: string }[] = await api('/lessons/my/progress', {}, data.token);
@@ -46,36 +54,52 @@ export default function App() {
     }
   }
 
+  function logout() {
+    setToken('');
+    setPassword('');
+    setDone([]);
+    setAnswers({});
+    setMessage('');
+  }
+
   return (
     <main>
       <h1>SomaShelf</h1>
       <p>{message}</p>
       {!token ? (
-        <form onSubmit={login}>
+        <form onSubmit={submit}>
+          {isNew && <p><input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} /></p>}
           <p><input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} /></p>
           <p><input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} /></p>
-          <button>Log in</button>
+          <button>{isNew ? 'Register' : 'Log in'}</button>{' '}
+          <button type="button" onClick={() => { setIsNew(!isNew); setMessage(''); }}>
+            {isNew ? 'I have an account' : 'New learner'}
+          </button>
         </form>
       ) : (
-        lessons.map((lesson) => (
-          <article key={lesson._id}>
-            <h2>{lesson.title}</h2>
-            <p>{lesson.content}</p>
-            <p><strong>Task:</strong> {lesson.task}</p>
-            {done.includes(lesson._id) ? (
-              <p>✅ Completed</p>
-            ) : (
-              <>
-                <textarea
-                  placeholder="Your answer"
-                  value={answers[lesson._id] ?? ''}
-                  onChange={(e) => setAnswers({ ...answers, [lesson._id]: e.target.value })}
-                />
-                <p><button onClick={() => complete(lesson._id)}>Mark complete</button></p>
-              </>
-            )}
-          </article>
-        ))
+        <>
+          <button onClick={logout}>Log out</button>
+          {lessons.length === 0 && <p>No lessons yet.</p>}
+          {lessons.map((lesson) => (
+            <article key={lesson._id}>
+              <h2>{lesson.title}</h2>
+              <p>{lesson.content}</p>
+              <p><strong>Task:</strong> {lesson.task}</p>
+              {done.includes(lesson._id) ? (
+                <p>✅ Completed</p>
+              ) : (
+                <>
+                  <textarea
+                    placeholder="Your answer"
+                    value={answers[lesson._id] ?? ''}
+                    onChange={(e) => setAnswers({ ...answers, [lesson._id]: e.target.value })}
+                  />
+                  <p><button onClick={() => complete(lesson._id)}>Mark complete</button></p>
+                </>
+              )}
+            </article>
+          ))}
+        </>
       )}
     </main>
   );

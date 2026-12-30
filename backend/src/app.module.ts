@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { LessonsModule } from './lessons/lessons.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -12,6 +13,7 @@ import { UsersModule } from './users/users.module';
       useFactory: () => ({ uri: process.env.MONGODB_URI }),
     }),
     UsersModule,
+    LessonsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

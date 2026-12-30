@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../users/admin.guard';
 import { AuthGuard } from '../users/auth.guard';
 import { LessonsService, type LessonInput } from './lessons.service';
@@ -13,9 +13,23 @@ export class LessonsController {
     return this.lessonsService.findAll(topic, page);
   }
 
+  @Get('my/progress')
+  myProgress(@Req() request: { user: { sub: string } }) {
+    return this.lessonsService.myProgress(request.user.sub);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.lessonsService.findOne(id);
+  }
+
+  @Post(':id/complete')
+  complete(
+    @Param('id') id: string,
+    @Body() body: { answer?: string },
+    @Req() request: { user: { sub: string } },
+  ) {
+    return this.lessonsService.complete(request.user.sub, id, body?.answer);
   }
 
   @UseGuards(AdminGuard)

@@ -1,13 +1,30 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
+import { Completion } from './completion.schema';
 import { Lesson } from './lesson.schema';
 
 export type LessonInput = { title?: string; topic?: string; content?: string; task?: string };
 
 @Injectable()
 export class LessonsService {
-  constructor(@InjectModel(Lesson.name) private lessons: Model<Lesson>) {}
+  constructor(
+    @InjectModel(Lesson.name) private lessons: Model<Lesson>,
+    @InjectModel(Completion.name) private completions: Model<Completion>,
+  ) {}
+
+  async complete(userId: string, lessonId: string, answer?: string) {
+    await this.findOne(lessonId);
+    if (typeof answer !== 'string' || !answer.trim()) {
+      throw new BadRequestException('Write your task answer first');
+    }
+    await this.completions.updateOne({ userId, lessonId }, { $set: { answer } }, { upsert: true });
+    return { completed: true };
+  }
+
+  myProgress(userId: string) {
+    return this.completions.find({ userId });
+  }
 
   findAll(topic?: string, page?: string) {
     const filter = typeof topic === 'string' ? { topic: topic.toLowerCase() } : {};

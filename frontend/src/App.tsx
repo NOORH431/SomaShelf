@@ -1,5 +1,4 @@
 import { useState, type SyntheticEvent } from 'react';
-
 import AdminPanel, { type Lesson } from './AdminPanel';
 
 export default function App() {
@@ -8,8 +7,10 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
-    const [role, setRole] = useState('');
+  const [role, setRole] = useState('');
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [topic, setTopic] = useState('');
+  const [page, setPage] = useState(1);
   const [done, setDone] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
@@ -24,6 +25,17 @@ export default function App() {
     return data;
   }
 
+  async function load(nextPage: number, nextTopic = topic, key = token) {
+    const query = new URLSearchParams({ page: String(nextPage) });
+    if (nextTopic.trim()) query.set('topic', nextTopic.trim());
+    try {
+      setLessons(await api(`/lessons?${query}`, {}, key));
+      setPage(nextPage);
+    } catch (error) {
+      setMessage((error as Error).message);
+    }
+  }
+
   async function submit(event: SyntheticEvent) {
     event.preventDefault();
     setMessage('Loading...');
@@ -35,12 +47,12 @@ export default function App() {
         return;
       }
       const data = await api('/users/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-      setLessons(await api('/lessons', {}, data.token));
       const progress: { lessonId: string }[] = await api('/lessons/my/progress', {}, data.token);
       setDone(progress.map((p) => p.lessonId));
       setToken(data.token);
-            setRole(data.user.role);
+      setRole(data.user.role);
       setMessage('');
+      await load(1, '', data.token);
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -58,7 +70,11 @@ export default function App() {
 
   function logout() {
     setToken('');
+    setRole('');
     setPassword('');
+    setLessons([]);
+    setTopic('');
+    setPage(1);
     setDone([]);
     setAnswers({});
     setMessage('');
@@ -81,11 +97,13 @@ export default function App() {
       ) : (
         <>
           <button onClick={logout}>Log out</button>
-                    {role === 'admin' && (
-            <AdminPanel lessons={lessons} api={api} reload={async () => setLessons(await api('/lessons'))} />
-          )}
-          {lessons.length === 0 && <p>No lessons yet.</p>}
-                    {role !== 'admin' && lessons.map((lesson) => (
+          <p>
+            <input placeholder="Filter by topic, e.g. html" value={topic}
+              onChange={(e) => { setTopic(e.target.value); load(1, e.target.value); }} />
+          </p>
+          {role === 'admin' && <AdminPanel lessons={lessons} api={api} reload={() => load(page)} />}
+          {lessons.length === 0 && <p>No lessons found.</p>}
+          {role !== 'admin' && lessons.map((lesson) => (
             <article key={lesson._id}>
               <h2>{lesson.title}</h2>
               <p>{lesson.content}</p>
@@ -94,16 +112,18 @@ export default function App() {
                 <p>✅ Completed</p>
               ) : (
                 <>
-                  <textarea
-                    placeholder="Your answer"
-                    value={answers[lesson._id] ?? ''}
-                    onChange={(e) => setAnswers({ ...answers, [lesson._id]: e.target.value })}
-                  />
+                  <textarea placeholder="Your answer" value={answers[lesson._id] ?? ''}
+                    onChange={(e) => setAnswers({ ...answers, [lesson._id]: e.target.value })} />
                   <p><button onClick={() => complete(lesson._id)}>Mark complete</button></p>
                 </>
               )}
             </article>
           ))}
+          <p>
+            <button disabled={page === 1} onClick={() => load(page - 1)}>Previous</button>{' '}
+            Page {page}{' '}
+            <button disabled={lessons.length < 10} onClick={() => load(page + 1)}>Next</button>
+          </p>
         </>
       )}
     </main>

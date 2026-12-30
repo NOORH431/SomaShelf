@@ -5,8 +5,8 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #f4f6f8;
-  color: #1f2933;
+  background: #f4f7fb;
+  color: #222222;
 }
 
 main {
@@ -15,11 +15,24 @@ main {
   padding: 16px;
 }
 
+h1,
+h2,
+h3 {
+  color: #0b2d6b;
+}
+
+h1 {
+  border-bottom: 4px solid #e10600;
+  padding-bottom: 8px;
+}
+
 input,
 textarea {
   width: 100%;
   padding: 10px;
   font-size: 16px;
+  border: 1px solid #0b2d6b;
+  border-radius: 6px;
 }
 
 button {
@@ -27,9 +40,18 @@ button {
   font-size: 16px;
   border: 0;
   border-radius: 6px;
-  background: #1565c0;
+  background: #0b2d6b;
   color: white;
   cursor: pointer;
+}
+
+button:hover {
+  background: #e10600;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 article {
@@ -37,4 +59,5 @@ article {
   padding: 16px;
   margin-top: 16px;
   border-radius: 8px;
+  border-left: 5px solid #1e90ff;
 }

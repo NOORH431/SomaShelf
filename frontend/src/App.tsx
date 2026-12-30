@@ -1,6 +1,6 @@
 import { useState, type SyntheticEvent } from 'react';
 
-type Lesson = { _id: string; title: string; content: string; task: string };
+import AdminPanel, { type Lesson } from './AdminPanel';
 
 export default function App() {
   const [isNew, setIsNew] = useState(false);
@@ -8,6 +8,7 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
+    const [role, setRole] = useState('');
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [done, setDone] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -38,6 +39,7 @@ export default function App() {
       const progress: { lessonId: string }[] = await api('/lessons/my/progress', {}, data.token);
       setDone(progress.map((p) => p.lessonId));
       setToken(data.token);
+            setRole(data.user.role);
       setMessage('');
     } catch (error) {
       setMessage((error as Error).message);
@@ -79,8 +81,11 @@ export default function App() {
       ) : (
         <>
           <button onClick={logout}>Log out</button>
+                    {role === 'admin' && (
+            <AdminPanel lessons={lessons} api={api} reload={async () => setLessons(await api('/lessons'))} />
+          )}
           {lessons.length === 0 && <p>No lessons yet.</p>}
-          {lessons.map((lesson) => (
+                    {role !== 'admin' && lessons.map((lesson) => (
             <article key={lesson._id}>
               <h2>{lesson.title}</h2>
               <p>{lesson.content}</p>

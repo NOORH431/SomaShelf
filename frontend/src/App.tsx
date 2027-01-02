@@ -28,9 +28,11 @@ export default function App() {
   async function load(nextPage: number, nextTopic = topic, key = token) {
     const query = new URLSearchParams({ page: String(nextPage) });
     if (nextTopic.trim()) query.set('topic', nextTopic.trim());
+    setMessage('Loading...');
     try {
       setLessons(await api(`/lessons?${query}`, {}, key));
       setPage(nextPage);
+      setMessage('');
     } catch (error) {
       setMessage((error as Error).message);
     }

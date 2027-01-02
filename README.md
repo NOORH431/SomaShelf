@@ -14,26 +14,32 @@ SDG 4: Quality Education. Target: 4.4 (skills for work)
 A learner chooses a lesson, reads it, does a short task
 and marks it complete.
 
-## AI help
-I use Claude and Gemini (AI) to explain steps, debug errors
-and help me write and structure my project. I check the work
-and make sure I can explain it.
 ## Live links
 - App: https://somashelf-1.onrender.com
-- API: https://somashelf.onrender.com
-(The free server may take about a minute to wake up.)
+- API docs: https://somashelf.onrender.com/docs
+
+The free server may take about a minute to wake up.
 
 ## Demo learner
 learner@example.com / DemoPass123
 
 ## Run it on your computer
-1. In `backend`, create `.env` with MONGODB_URI and JWT_SECRET.
-2. In `backend`: `npm install`, then `npm run start:dev`
-3. In `frontend`: `npm install`, then `npm run dev`
-4. Open http://localhost:5173
+You need Node.js, Git and a MongoDB Atlas database.
+
+1. `git clone https://github.com/NOORH431/SomaShelf.git`
+2. In `backend`, copy `.env.example` to `.env` and fill in your values.
+3. In `backend`: `npm install`, then `node --env-file=.env seed.cjs`
+4. In `backend`: `npm run start:dev`
+5. In a second terminal, in `frontend`: `npm install`, then `npm run dev`
+6. Open http://localhost:5173
 
 ## Tests
-In `backend`: `npm test`
+In `backend`: `npm test` and `npm run test:e2e`
+
+## AI help
+Claude wrote much of the code and explained the steps. I also
+used Gemini. I ran and tested the app, and I am learning to
+explain and change each part.
 
 ## Author
 Noor Hassan

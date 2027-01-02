@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from './auth.guard';
+import { LoginDto, RegisterDto } from './dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -7,12 +8,12 @@ export class UsersController {
   constructor(private usersService: UsersService) {}
 
   @Post('register')
-  register(@Body() body: { name: string; email: string; password: string }) {
+  register(@Body() body: RegisterDto) {
     return this.usersService.register(body.name, body.email, body.password);
   }
 
   @Post('login')
-  login(@Body() body: { email: string; password: string }) {
+  login(@Body() body: LoginDto) {
     return this.usersService.login(body.email, body.password);
   }
 

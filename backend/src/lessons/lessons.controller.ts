@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../users/admin.guard';
 import { AuthGuard } from '../users/auth.guard';
-import { LessonsService, type LessonInput } from './lessons.service';
+import { CompleteLessonDto, CreateLessonDto, UpdateLessonDto } from './dto';
+import { LessonsService } from './lessons.service';
 
 @UseGuards(AuthGuard)
 @Controller('lessons')
@@ -26,21 +27,21 @@ export class LessonsController {
   @Post(':id/complete')
   complete(
     @Param('id') id: string,
-    @Body() body: { answer?: string },
+    @Body() body: CompleteLessonDto,
     @Req() request: { user: { sub: string } },
   ) {
-    return this.lessonsService.complete(request.user.sub, id, body?.answer);
+    return this.lessonsService.complete(request.user.sub, id, body.answer);
   }
 
   @UseGuards(AdminGuard)
   @Post()
-  create(@Body() body: LessonInput) {
+  create(@Body() body: CreateLessonDto) {
     return this.lessonsService.create(body);
   }
 
   @UseGuards(AdminGuard)
   @Patch(':id')
-  update(@Param('id') id: string, @Body() body: LessonInput) {
+  update(@Param('id') id: string, @Body() body: UpdateLessonDto) {
     return this.lessonsService.update(id, body);
   }
 

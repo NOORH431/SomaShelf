@@ -18,3 +18,22 @@ and marks it complete.
 I use Claude and Gemini (AI) to explain steps, debug errors
 and help me write and structure my project. I check the work
 and make sure I can explain it.
+## Live links
+- App: https://somashelf-1.onrender.com
+- API: https://somashelf.onrender.com
+(The free server may take about a minute to wake up.)
+
+## Demo learner
+learner@example.com / DemoPass123
+
+## Run it on your computer
+1. In `backend`, create `.env` with MONGODB_URI and JWT_SECRET.
+2. In `backend`: `npm install`, then `npm run start:dev`
+3. In `frontend`: `npm install`, then `npm run dev`
+4. Open http://localhost:5173
+
+## Tests
+In `backend`: `npm test`
+
+## Author
+Noor Hassan
